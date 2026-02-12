@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Tadarus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .islamic-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffa0e7' fill-opacity='0.1'%3E%3Cpath d='M30 30l15-15v30L30 30zm0 0L15 15v30l15-15z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    
+    .gradient-header {
+      background: linear-gradient(135deg, #ffa0e7 0%, #ff64d5 50%, #fd37bf 100%);
+    }
+    
+    .gradient-btn {
+      background: linear-gradient(135deg, #ff64d5 0%, #fd37bf 100%);
+    }
+    
+    .gradient-btn:hover {
+      background: linear-gradient(135deg, #fd37bf 0%, #ff64d5 100%);
+    }
+    
+    .splash-screen {
+      animation: fadeOut 3s ease-in-out forwards;
+      animation-delay: 2s;
+    }
+    
+    @keyframes fadeOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .pulse-animation {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .slide-up {
+      animation: slideUp 0.3s ease-out;
+    }
+    
+    .chat-bubble-sent {
+      background: linear-gradient(135deg, #ff64d5 0%, #fd37bf 100%);
+      border-radius: 18px 18px 4px 18px;
+    }
+    
+    .chat-bubble-received {
+      background: white;
+      border-radius: 18px 18px 18px 4px;
+    }
+    
+    .notification-dot {
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      position: absolute;
+      top: -2px;
+      right: -2px;
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #ffa0e7 0%, #ff64d5 50%, #fd37bf 100%);
+    }
+    
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #fef1fb;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #ffa0e7;
+      border-radius: 4px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-[#fef1fb] overflow-auto"><!-- Splash Screen -->
+  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center gradient-header splash-screen">
+   <div class="text-center">
+    <div class="w-24 h-24 mx-auto mb-6 bg-white rounded-full flex items-center justify-center pulse-animation shadow-lg">
+     <svg class="w-16 h-16 text-[#fd37bf]" viewbox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+     </svg>
+    </div>
+    <h1 class="text-4xl font-bold text-white mb-2">Digital Tadarus</h1>
+    <p class="text-white/90 text-lg">Aplikasi Laporan Bacaan Al-Qur'an</p>
+    <div class="mt-8 flex justify-center gap-2">
+     <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0s;"></div>
+     <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+     <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0.4s;"></div>
+    </div>
+   </div>
+   <div class="absolute bottom-10 text-white/70 text-sm">
+    ﷽
+   </div>
+  </div><!-- Main App Container -->
+  <div id="appContainer" class="h-full flex flex-col"><!-- Dynamic Content Area -->
+   <div id="mainContent" class="flex-1 overflow-auto pb-20"><!-- Content will be rendered here -->
+   </div><!-- Bottom Navigation -->
+   <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-[#ffa0e7]/30 shadow-lg z-40 hidden">
+    <div class="flex justify-around items-center h-16 max-w-lg mx-auto"><button onclick="navigateTo('home')" class="nav-btn flex flex-col items-center justify-center p-2 text-[#fd37bf]" data-page="home">
+      <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24">
+       <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+      </svg><span class="text-xs mt-1 font-medium">Home</span> </button> <button onclick="navigateTo('input')" class="nav-btn flex flex-col items-center justify-center p-2 text-gray-400" data-page="input">
+      <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24">
+       <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
+      </svg><span class="text-xs mt-1 font-medium">Input</span> </button> <button onclick="navigateTo('sapa')" class="nav-btn flex flex-col items-center justify-center p-2 text-gray-400 relative" data-page="sapa">
+      <div class="relative">
+       <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24">
+        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z" />
+       </svg>
+       <div id="chatNotification" class="notification-dot hidden"></div>
+      </div><span class="text-xs mt-1 font-medium">Sapa</span> </button> <button onclick="navigateTo('berita')" class="nav-btn flex flex-col items-center justify-center p-2 text-gray-400" data-page="berita">
+      <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24">
+       <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+      </svg><span class="text-xs mt-1 font-medium">Berita</span> </button>
+    </div>
+   </nav>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg z-50 hidden slide-up"><span id="toastMessage">Berhasil!</span>
+  </div><!-- Modal Container -->
+  <div id="modalContainer" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+   <div id="modalContent" class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl"><!-- Modal content will be injected here -->
+   </div>
+  </div>
+  <script>
+    // =============== DATA & CONSTANTS ===============
+    const JUZ_DATA = [
+      { juz: 1, ayat: 148 }, { juz: 2, ayat: 111 }, { juz: 3, ayat: 126 }, { juz: 4, ayat: 131 },
+      { juz: 5, ayat: 124 }, { juz: 6, ayat: 110 }, { juz: 7, ayat: 149 }, { juz: 8, ayat: 142 },
+      { juz: 9, ayat: 159 }, { juz: 10, ayat: 127 }, { juz: 11, ayat: 151 }, { juz: 12, ayat: 170 },
+      { juz: 13, ayat: 154 }, { juz: 14, ayat: 227 }, { juz: 15, ayat: 185 }, { juz: 16, ayat: 269 },
+      { juz: 17, ayat: 190 }, { juz: 18, ayat: 202 }, { juz: 19, ayat: 339 }, { juz: 20, ayat: 171 },
+      { juz: 21, ayat: 178 }, { juz: 22, ayat: 169 }, { juz: 23, ayat: 357 }, { juz: 24, ayat: 175 },
+      { juz: 25, ayat: 246 }, { juz: 26, ayat: 195 }, { juz: 27, ayat: 399 }, { juz: 28, ayat: 137 },
+      { juz: 29, ayat: 431 }, { juz: 30, ayat: 564 }
+    ];
+    
+    const TOTAL_QURAN_AYAT = JUZ_DATA.reduce((sum, j) => sum + j.ayat, 0);
+    
+    const SURAT_LIST = [
+      { no: 1, name: "Al-Fatihah", ayat: 7 }, { no: 2, name: "Al-Baqarah", ayat: 286 },
+      { no: 3, name: "Ali 'Imran", ayat: 200 }, { no: 4, name: "An-Nisa'", ayat: 176 },
+      { no: 5, name: "Al-Ma'idah", ayat: 120 }, { no: 6, name: "Al-An'am", ayat: 165 },
+      { no: 7, name: "Al-A'raf", ayat: 206 }, { no: 8, name: "Al-Anfal", ayat: 75 },
+      { no: 9, name: "At-Taubah", ayat: 129 }, { no: 10, name: "Yunus", ayat: 109 },
+      { no: 11, name: "Hud", ayat: 123 }, { no: 12, name: "Yusuf", ayat: 111 },
+      { no: 13, name: "Ar-Ra'd", ayat: 43 }, { no: 14, name: "Ibrahim", ayat: 52 },
+      { no: 15, name: "Al-Hijr", ayat: 99 }, { no: 16, name: "An-Nahl", ayat: 128 },
+      { no: 17, name: "Al-Isra'", ayat: 111 }, { no: 18, name: "Al-Kahf", ayat: 110 },
+      { no: 19, name: "Maryam", ayat: 98 }, { no: 20, name: "Taha", ayat: 135 },
+      { no: 21, name: "Al-Anbiya'", ayat: 112 }, { no: 22, name: "Al-Hajj", ayat: 78 },
+      { no: 23, name: "Al-Mu'minun", ayat: 118 }, { no: 24, name: "An-Nur", ayat: 64 },
+      { no: 25, name: "Al-Furqan", ayat: 77 }, { no: 26, name: "Asy-Syu'ara'", ayat: 227 },
+      { no: 27, name: "An-Naml", ayat: 93 }, { no: 28, name: "Al-Qasas", ayat: 88 },
+      { no: 29, name: "Al-'Ankabut", ayat: 69 }, { no: 30, name: "Ar-Rum", ayat: 60 },
+      { no: 31, name: "Luqman", ayat: 34 }, { no: 32, name: "As-Sajdah", ayat: 30 },
+      { no: 33, name: "Al-Ahzab", ayat: 73 }, { no: 34, name: "Saba'", ayat: 54 },
+      { no: 35, name: "Fatir", ayat: 45 }, { no: 36, name: "Yasin", ayat: 83 },
+      { no: 37, name: "As-Saffat", ayat: 182 }, { no: 38, name: "Sad", ayat: 88 },
+      { no: 39, name: "Az-Zumar", ayat: 75 }, { no: 40, name: "Ghafir", ayat: 85 },
+      { no: 41, name: "Fussilat", ayat: 54 }, { no: 42, name: "Asy-Syura", ayat: 53 },
+      { no: 43, name: "Az-Zukhruf", ayat: 89 }, { no: 44, name: "Ad-Dukhan", ayat: 59 },
+      { no: 45, name: "Al-Jasiyah", ayat: 37 }, { no: 46, name: "Al-Ahqaf", ayat: 35 },
+      { no: 47, name: "Muhammad", ayat: 38 }, { no: 48, name: "Al-Fath", ayat: 29 },
+      { no: 49, name: "Al-Hujurat", ayat: 18 }, { no: 50, name: "Qaf", ayat: 45 },
+      { no: 51, name: "Az-Zariyat", ayat: 60 }, { no: 52, name: "At-Tur", ayat: 49 },
+      { no: 53, name: "An-Najm", ayat: 62 }, { no: 54, name: "Al-Qamar", ayat: 55 },
+      { no: 55, name: "Ar-Rahman", ayat: 78 }, { no: 56, name: "Al-Waqi'ah", ayat: 96 },
+      { no: 57, name: "Al-Hadid", ayat: 29 }, { no: 58, name: "Al-Mujadalah", ayat: 22 },
+      { no: 59, name: "Al-Hasyr", ayat: 24 }, { no: 60, name: "Al-Mumtahanah", ayat: 13 },
+      { no: 61, name: "As-Saff", ayat: 14 }, { no: 62, name: "Al-Jumu'ah", ayat: 11 },
+      { no: 63, name: "Al-Munafiqun", ayat: 11 }, { no: 64, name: "At-Tagabun", ayat: 18 },
+      { no: 65, name: "At-Talaq", ayat: 12 }, { no: 66, name: "At-Tahrim", ayat: 12 },
+      { no: 67, name: "Al-Mulk", ayat: 30 }, { no: 68, name: "Al-Qalam", ayat: 52 },
+      { no: 69, name: "Al-Haqqah", ayat: 52 }, { no: 70, name: "Al-Ma'arij", ayat: 44 },
+      { no: 71, name: "Nuh", ayat: 28 }, { no: 72, name: "Al-Jinn", ayat: 28 },
+      { no: 73, name: "Al-Muzzammil", ayat: 20 }, { no: 74, name: "Al-Muddassir", ayat: 56 },
+      { no: 75, name: "Al-Qiyamah", ayat: 40 }, { no: 76, name: "Al-Insan", ayat: 31 },
+      { no: 77, name: "Al-Mursalat", ayat: 50 }, { no: 78, name: "An-Naba'", ayat: 40 },
+      { no: 79, name: "An-Nazi'at", ayat: 46 }, { no: 80, name: "'Abasa", ayat: 42 },
+      { no: 81, name: "At-Takwir", ayat: 29 }, { no: 82, name: "Al-Infitar", ayat: 19 },
+      { no: 83, name: "Al-Mutaffifin", ayat: 36 }, { no: 84, name: "Al-Insyiqaq", ayat: 25 },
+      { no: 85, name: "Al-Buruj", ayat: 22 }, { no: 86, name: "At-Tariq", ayat: 17 },
+      { no: 87, name: "Al-A'la", ayat: 19 }, { no: 88, name: "Al-Gasyiyah", ayat: 26 },
+      { no: 89, name: "Al-Fajr", ayat: 30 }, { no: 90, name: "Al-Balad", ayat: 20 },
+      { no: 91, name: "Asy-Syams", ayat: 15 }, { no: 92, name: "Al-Lail", ayat: 21 },
+      { no: 93, name: "Ad-Duha", ayat: 11 }, { no: 94, name: "Asy-Syarh", ayat: 8 },
+      { no: 95, name: "At-Tin", ayat: 8 }, { no: 96, name: "Al-'Alaq", ayat: 19 },
+      { no: 97, name: "Al-Qadr", ayat: 5 }, { no: 98, name: "Al-Bayyinah", ayat: 8 },
+      { no: 99, name: "Az-Zalzalah", ayat: 8 }, { no: 100, name: "Al-'Adiyat", ayat: 11 },
+      { no: 101, name: "Al-Qari'ah", ayat: 11 }, { no: 102, name: "At-Takasur", ayat: 8 },
+      { no: 103, name: "Al-'Asr", ayat: 3 }, { no: 104, name: "Al-Humazah", ayat: 9 },
+      { no: 105, name: "Al-Fil", ayat: 5 }, { no: 106, name: "Quraisy", ayat: 4 },
+      { no: 107, name: "Al-Ma'un", ayat: 7 }, { no: 108, name: "Al-Kausar", ayat: 3 },
+      { no: 109, name: "Al-Kafirun", ayat: 6 }, { no: 110, name: "An-Nasr", ayat: 3 },
+      { no: 111, name: "Al-Lahab", ayat: 5 }, { no: 112, name: "Al-Ikhlas", ayat: 4 },
+      { no: 113, name: "Al-Falaq", ayat: 5 }, { no: 114, name: "An-Nas", ayat: 6 }
+    ];
+    
+    const SANTRI_LIST = [
+      { name: "NAYLA MUAZZARA", password: "NM123" },
+      { name: "POCUT ARIQA FATHINA", password: "PAF123" },
+      { name: "FATIN FADHILAH", password: "FF123" },
+      { name: "BILQIS MUNAYLA", password: "BM123" },
+      { name: "ISRATUL FAHIRA", password: "IF123" },
+      { name: "PUTRI DAVA KAMAILA", password: "PDK123" },
+      { name: "PUTRI DAVA KAMILA", password: "PDK1234" },
+      { name: "ALESYA AZZAHRA", password: "AA123" },
+      { name: "AISYA ADIVA", password: "AA123" },
+      { name: "RIANA AMELIA", password: "RA123" },
+      { name: "AYU ZAHIRA", password: "AZ123" },
+      { name: "KAYLA SAFIRA", password: "KS123" },
+      { name: "NAZIRA", password: "N123" },
+      { name: "ALIFA AZZIKRA", password: "AA123" },
+      { name: "MUHAMMAD AZKA AL FUADH", password: "MAAF123" },
+      { name: "AIDA NATASYA", password: "AN123" }
+    ];
+    
+    const MOTIVASI_LIST = [
+      "\"Sebaik-baik kalian adalah yang mempelajari Al-Qur'an dan mengajarkannya.\" - HR. Bukhari",
+      "\"Bacalah Al-Qur'an, karena ia akan datang pada hari kiamat sebagai pemberi syafaat bagi pembacanya.\" - HR. Muslim",
+      "\"Orang yang mahir membaca Al-Qur'an akan bersama para malaikat yang mulia lagi taat.\" - HR. Bukhari & Muslim",
+      "\"Al-Qur'an adalah jamuan Allah, maka terimalah jamuan-Nya semampu kalian.\" - HR. Al-Hakim",
+      "\"Hati yang tidak ada Al-Qur'an di dalamnya seperti rumah yang rusak.\" - HR. At-Tirmidzi"
+    ];
+    
+    const ADMIN_PASSWORD = "1234";
+    
+    // =============== STATE MANAGEMENT ===============
+    let currentUser = null;
+    let isAdmin = false;
+    let currentPage = 'login';
+    let allData = [];
+    let chatData = [];
+    let currentChatPartner = null;
+    
+    // =============== CONFIG ===============
+    const defaultConfig = {
+      app_title: "Digital Tadarus",
+      welcome_text: "Utsman Bin Affan Class",
+      primary_color: "#fd37bf",
+      secondary_color: "#ff64d5",
+      accent_color: "#ffa0e7",
+      background_color: "#fef1fb",
+      text_color: "#4a5568"
+    };
+    
+    let config = { ...defaultConfig };
+    
+    // =============== UTILITY FUNCTIONS ===============
+    function getInitials(name) {
+      return name.split(' ').map(n => n[0]).join('').toUpperCase();
+    }
+    
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = message;
+      toast.className = `fixed top-4 left-1/2 transform -translate-x-1/2 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white px-6 py-3 rounded-full shadow-lg z-50 slide-up`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+    
+    function showModal(content) {
+      const modal = document.getElementById('modalContainer');
+      const modalContent = document.getElementById('modalContent');
+      modalContent.innerHTML = content;
+      modal.classList.remove('hidden');
+    }
+    
+    function hideModal() {
+      document.getElementById('modalContainer').classList.add('hidden');
+    }
+    
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+    
+    function isWithin24Hours(dateStr) {
+      const date = new Date(dateStr);
+      const now = new Date();
+      return (now - date) < 24 * 60 * 60 * 1000;
+    }
+    
+    function getSantriTotalAyat(santriName) {
+      return allData
+        .filter(d => d.type === 'laporan' && d.santri_name === santriName)
+        .reduce((sum, d) => sum + (d.total_ayat || 0), 0);
+    }
+    
+    function getJuzCompleted(totalAyat) {
+      let completed = 0;
+      let remaining = totalAyat;
+      for (let i = 0; i < JUZ_DATA.length; i++) {
+        if (remaining >= JUZ_DATA[i].ayat) {
+          completed++;
+          remaining -= JUZ_DATA[i].ayat;
+        } else {
+          break;
+        }
+      }
+      return completed;
+    }
+    
+    function getBadges(juzCompleted) {
+      const badges = [];
+      if (juzCompleted >= 1) badges.push('🏆');
+      if (juzCompleted >= 5) badges.push('⚔️');
+      if (juzCompleted >= 10) badges.push('🎯');
+      if (juzCompleted >= 15) badges.push('💖');
+      if (juzCompleted >= 20) badges.push('💗');
+      if (juzCompleted >= 25) badges.push('🥰');
+      if (juzCompleted >= 30) badges.push('💞');
+      return badges;
+    }
+    
+    function getUnreadMessages() {
+      if (!currentUser) return 0;
+      return chatData.filter(m => m.receiver === currentUser.name && !m.read).length;
+    }
+    
+    function updateChatNotification() {
+      const notif = document.getElementById('chatNotification');
+      if (notif) {
+        const unread = getUnreadMessages();
+        if (unread > 0) {
+          notif.classList.remove('hidden');
+        } else {
+          notif.classList.add('hidden');
+        }
+      }
+    }
+    
+    // =============== NAVIGATION ===============
+    function navigateTo(page) {
+      currentPage = page;
+      updateNavigation();
+      renderPage();
+    }
+    
+    function updateNavigation() {
+      const navBtns = document.querySelectorAll('.nav-btn');
+      navBtns.forEach(btn => {
+        const btnPage = btn.getAttribute('data-page');
+        if (btnPage === currentPage) {
+          btn.classList.remove('text-gray-400');
+          btn.classList.add('text-[#fd37bf]');
+        } else {
+          btn.classList.add('text-gray-400');
+          btn.classList.remove('text-[#fd37bf]');
+        }
+      });
+      updateChatNotification();
+    }
+    
+    // =============== PAGE RENDERS ===============
+    function renderPage() {
+      const content = document.getElementById('mainContent');
+      const bottomNav = document.getElementById('bottomNav');
+      
+      switch(currentPage) {
+        case 'login':
+          bottomNav.classList.add('hidden');
+          content.innerHTML = renderLoginPage();
+          break;
+        case 'admin-login':
+          bottomNav.classList.add('hidden');
+          content.innerHTML = renderAdminLoginPage();
+          break;
+        case 'admin':
+          bottomNav.classList.add('hidden');
+          content.innerHTML = renderAdminPage();
+          break;
+        case 'home':
+          bottomNav.classList.remove('hidden');
+          content.innerHTML = renderHomePage();
+          renderProgressChart();
+          break;
+        case 'input':
+          bottomNav.classList.remove('hidden');
+          content.innerHTML = renderInputPage();
+          break;
+        case 'sapa':
+          bottomNav.classList.remove('hidden');
+          content.innerHTML = renderSapaPage();
+          break;
+        case 'berita':
+          bottomNav.classList.remove('hidden');
+          content.innerHTML = renderBeritaPage();
+          break;
+        case 'chat':
+          bottomNav.classList.remove('hidden');
+          content.innerHTML = renderChatPage();
+          markMessagesAsRead();
+          scrollChatToBottom();
+          break;
+      }
+      updateChatNotification();
+    }
+    
+    function renderLoginPage() {
+      return `
+        <div class="min-h-full islamic-pattern">
+          <div class="gradient-header px-6 py-4 rounded-b-[30px] shadow-lg">
+            <div class="text-center">
+              <div class="w-14 h-14 mx-auto mb-2 bg-white rounded-full flex items-center justify-center shadow-lg">
+                <svg class="w-8 h-8 text-[#fd37bf]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+              </div>
+              <h1 id="appTitleDisplay" class="text-lg font-bold text-white mb-1">${config.app_title}</h1>
+              <p class="text-white/90 text-xs">Utsman Bin Affan Class</p>
+            </div>
+          </div>
+          
+          <div class="px-6 py-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+              <h2 class="text-lg font-semibold text-gray-700 mb-4 text-center">Login Santri</h2>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-2">Nama Santri</label>
+                  <select id="santriSelect" class="w-full px-4 py-3 border border-[#ffa0e7] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#fd37bf] bg-white">
+                    <option value="">Pilih Nama Santri</option>
+                    ${SANTRI_LIST.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-2">Password</label>
+                  <input type="password" id="santriPassword" placeholder="Masukkan password" class="w-full px-4 py-3 border border-[#ffa0e7] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#fd37bf]">
+                </div>
+                <button onclick="handleSantriLogin()" class="w-full gradient-btn text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all">
+                  Masuk
+                </button>
+              </div>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="navigateTo('admin-login')" class="text-[#fd37bf] font-medium hover:underline text-sm">
+                Login sebagai Admin →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderAdminLoginPage() {
+      return `
+        <div class="min-h-full islamic-pattern">
+          <div class="gradient-header px-6 py-4 rounded-b-[30px] shadow-lg">
+            <div class="text-center">
+              <div class="w-14 h-14 mx-auto mb-2 bg-white rounded-full flex items-center justify-center shadow-lg">
+                <svg class="w-8 h-8 text-[#fd37bf]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                </svg>
+              </div>
+              <h1 class="text-lg font-bold text-white mb-1">Admin Panel</h1>
+              <p class="text-white/90 text-xs">Akses Khusus Administrator</p>
+            </div>
+          </div>
+          
+          <div class="px-6 py-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+              <h2 class="text-lg font-semibold text-gray-700 mb-4 text-center">Login Admin</h2>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-2">Password Admin</label>
+                  <input type="password" id="adminPassword" placeholder="Masukkan password admin" class="w-full px-4 py-3 border border-[#ffa0e7] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#fd37bf]">
+                </div>
+                <button onclick="handleAdminLogin()" class="w-full gradient-btn text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all">
+                  Masuk Admin
+                </button>
+              </div>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="navigateTo('login')" class="text-[#fd37bf] font-medium hover:underline text-sm">
+                ← Kembali ke Login Santri
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderHomePage() {
+      const totalAyat = getSantriTotalAyat(currentUser.name);
+      const juzCompleted = getJuzCompleted(totalAyat);
+      const badges = getBadges(juzCompleted);
+      const progressPercent = Math.min((totalAyat / TOTAL_QURAN_AYAT) * 100, 100).toFixed(1);
+      
+      return `
+        <div class="min-h-full islamic-pattern pb-4">
+          <div class="gradient-header px-6 py-8 rounded-b-[40px] shadow-lg">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <p class="text-white/80 text-sm">Assalamu'alaikum</p>
+                <h1 class="text-xl font-bold text-white">${currentUser.name}</h1>
+              </div>
+              <button onclick="handleLogout()" class="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-all">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+              </button>
+            </div>
+            
+            <!-- Profile Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-lg">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 gradient-btn rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md">
+                  ${getInitials(currentUser.name)}
+                </div>
+                <div class="flex-1">
+                  <h3 class="font-semibold text-gray-800">${currentUser.name}</h3>
+                  <p class="text-sm text-gray-500">${juzCompleted} Juz Selesai</p>
+                  <div class="flex gap-1 mt-1">
+                    ${badges.length > 0 ? badges.join(' ') : '<span class="text-xs text-gray-400">Mulai membaca untuk mendapat lencana!</span>'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="px-6 py-6 space-y-6">
+            <!-- Progress Overview -->
+            <div class="bg-white rounded-2xl p-5 shadow-lg">
+              <h3 class="font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-[#fd37bf]" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                Progres Tadarus
+              </h3>
+              <div class="space-y-3">
+                <div class="flex justify-between text-sm">
+                  <span class="text-gray-600">Total Ayat Dibaca</span>
+                  <span class="font-semibold text-[#fd37bf]">${totalAyat.toLocaleString()} ayat</span>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                  <div class="progress-bar h-full rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-gray-500">
+                  <span>${progressPercent}% dari Al-Qur'an</span>
+                  <span>Target: ${TOTAL_QURAN_AYAT.toLocaleString()} ayat</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Juz Progress Chart -->
+            <div class="bg-white rounded-2xl p-5 shadow-lg">
+              <h3 class="font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-[#fd37bf]" fill="currentColor" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"/></svg>
+                Progres per Juz
+              </h3>
+              <div id="juzChart" class="space-y-2 max-h-64 overflow-y-auto pr-2">
+                <!-- Chart will be rendered here -->
+              </div>
+            </div>
+            
+            <!-- Badge Legend -->
+            <div class="bg-white rounded-2xl p-5 shadow-lg">
+              <h3 class="font-semibold text-gray-700 mb-3">Lencana Pencapaian</h3>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="flex items-center gap-2 p-2 bg-[#fef1fb] rounded-lg">🏆 <span>1 Juz</span></div>
+                <div class="flex items-center gap-2 p-2 bg-[#fef1fb] rounded-lg">⚔️ <span>5 Juz</span></div>
+                <div class="flex items-center gap-2 p-2 bg-[#fef1fb] rounded-lg">🎯 <span>10 Juz</span></div>
+                <div class="flex items-center gap-2 p-2 bg-[#fef1fb] rounded-lg">💖 <span>15 Juz</span></div>
+                <div class="flex items-center gap-2 p-2 bg-[#fef1fb] rounded-lg">💗 <span>20 Juz</span></div>
+                <div class="flex items-center gap-2 p-2 bg-[#fef1fb] rounded-lg">🥰 <span>25 Juz</span></div>
+                <div class="flex items-center gap-2 p-2 bg-[#fef1fb] rounded-lg col-span-2">💞 <span>30 Juz (Khatam)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderProgressChart() {
+      const chartContainer = document.getElementById('juzChart');
+      if (!chartContainer) return;
+      
+      const totalAyat = getSantriTotalAyat(currentUser.name);
+      let remaining = totalAyat;
+      
+      let html = '';
+      JUZ_DATA.forEach((juz, index) => {
+        let progress = 0;
+        if (remaining >= juz.ayat) {
+          progress = 100;
+          remaining -= juz.ayat;
+        } else if (remaining > 0) {
+          progress = (remaining / juz.ayat) * 100;
+          remaining = 0;
+        }
+        
+        html += `
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-gray-500 w-12">Juz ${juz.juz}</span>
+            <div class="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
+              <div class="progress-bar h-full rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+            </div>
+            <span class="text-xs text-gray-500 w-12 text-right">${Math.round(progress)}%</span>
+          </div>
+        `;
+      });
+      
+      chartContainer.innerHTML = html;
+    }
+    
+    function renderInputPage() {
+      return `
+        <div class="min-h-full islamic-pattern pb-4">
+          <div class="gradient-header px-6 py-8 rounded-b-[40px] shadow-lg">
+            <h1 class="text-2xl font-bold text-white text-center">Input Laporan</h1>
+            <p class="text-white/80 text-center mt-2">Laporkan bacaan tadarus Anda</p>
+          </div>
+          
+          <div class="px-6 py-6">
+            <div class="bg-white rounded-2xl p-6 shadow-lg">
+              <form id="laporanForm" onsubmit="handleSubmitLaporan(event)" class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-2">Nama Surat</label>
+                  <select id="suratSelect" onchange="updateSuratInfo()" class="w-full px-4 py-3 border border-[#ffa0e7] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#fd37bf] bg-white" required>
+                    <option value="">Pilih Surat</option>
+                    ${SURAT_LIST.map(s => `<option value="${s.no}" data-ayat="${s.ayat}">${s.no}. ${s.name} (${s.ayat} ayat)</option>`).join('')}
+                  </select>
+                </div>
+                
+                <div id="suratInfo" class="hidden bg-[#fef1fb] rounded-xl p-3 text-sm text-gray-600">
+                  <span id="suratInfoText"></span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-2">Ayat Dimulai</label>
+                    <input type="number" id="ayatStart" min="1" placeholder="1" class="w-full px-4 py-3 border border-[#ffa0e7] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#fd37bf]" required>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-2">Ayat Diakhiri</label>
+                    <input type="number" id="ayatEnd" min="1" placeholder="10" class="w-full px-4 py-3 border border-[#ffa0e7] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#fd37bf]" required>
+                  </div>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-medium text-gray-600 mb-2">Total Ayat Dibaca</label>
+                  <input type="number" id="totalAyatInput" readonly class="w-full px-4 py-3 border border-gray-200 rounded-xl bg-gray-50 text-gray-600">
+                </div>
+                
+                <button type="submit" id="submitBtn" class="w-full gradient-btn text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all">
+                  Kirim Laporan
+                </button>
+              </form>
+            </div>
+            
+            <!-- Recent Reports -->
+            <div class="mt-6 bg-white rounded-2xl p-5 shadow-lg">
+              <h3 class="font-semibold text-gray-700 mb-4">Laporan Terbaru Anda</h3>
+              <div id="recentReports" class="space-y-3 max-h-48 overflow-y-auto">
+                ${renderRecentReports()}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderRecentReports() {
+      const myReports = allData
+        .filter(d => d.type === 'laporan' && d.santri_name === currentUser.name)
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, 5);
+      
+      if (myReports.length === 0) {
+        return '<p class="text-gray-400 text-sm text-center py-4">Belum ada laporan</p>';
+      }
+      
+      return myReports.map(r => `
+        <div class="flex justify-between items-center p-3 bg-[#fef1fb] rounded-xl">
+          <div>
+            <p class="font-medium text-gray-700 text-sm">${r.surat_name}</p>
+            <p class="text-xs text-gray-500">Ayat ${r.ayat_start} - ${r.ayat_end}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-semibold text-[#fd37bf] text-sm">${r.total_ayat} ayat</p>
+            <p class="text-xs text-gray-400">${formatDate(r.timestamp)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function renderSapaPage() {
+      const contacts = [...SANTRI_LIST.filter(s => s.name !== currentUser.name), { name: 'Ustadz', password: '' }];
+      
+      return `
+        <div class="min-h-full islamic-pattern pb-4">
+          <div class="gradient-header px-6 py-8 rounded-b-[40px] shadow-lg">
+            <h1 class="text-2xl font-bold text-white text-center">Sapa</h1>
+            <p class="text-white/80 text-center mt-2">Kirim salam dan pesan</p>
+          </div>
+          
+          <div class="px-6 py-6">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+              <div class="p-4 border-b border-[#ffa0e7]/20">
+                <div class="flex justify-between items-center">
+                  <h3 class="font-semibold text-gray-700">Daftar Kontak</h3>
+                  <button onclick="clearAllChats()" class="text-xs text-red-500 hover:text-red-700">Hapus Semua Chat</button>
+                </div>
+              </div>
+              <div class="divide-y divide-[#ffa0e7]/10 max-h-96 overflow-y-auto">
+                ${contacts.map(c => {
+                  const unread = chatData.filter(m => m.sender === c.name && m.receiver === currentUser.name && !m.read).length;
+                  const lastMsg = chatData
+                    .filter(m => (m.sender === c.name && m.receiver === currentUser.name) || (m.sender === currentUser.name && m.receiver === c.name))
+                    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+                  
+                  return `
+                    <button onclick="openChat('${c.name}')" class="w-full flex items-center gap-4 p-4 hover:bg-[#fef1fb] transition-colors text-left">
+                      <div class="w-12 h-12 gradient-btn rounded-full flex items-center justify-center text-white font-bold relative">
+                        ${getInitials(c.name)}
+                        ${unread > 0 ? `<div class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-white text-xs flex items-center justify-center">${unread}</div>` : ''}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="font-medium text-gray-700 truncate">${c.name}</p>
+                        <p class="text-xs text-gray-400 truncate">${lastMsg ? lastMsg.message.substring(0, 30) + '...' : 'Belum ada pesan'}</p>
+                      </div>
+                      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                      </svg>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderChatPage() {
+      if (!currentChatPartner) {
+        navigateTo('sapa');
+        return '';
+      }
+      
+      const messages = chatData
+        .filter(m => 
+          (m.sender === currentUser.name && m.receiver === currentChatPartner) ||
+          (m.sender === currentChatPartner && m.receiver === currentUser.name)
+        )
+        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      
+      return `
+        <div class="h-full flex flex-col bg-[#fef1fb]">
+          <!-- Chat Header -->
+          <div class="gradient-header px-4 py-4 flex items-center gap-4 shadow-lg">
+            <button onclick="navigateTo('sapa')" class="p-2 hover:bg-white/20 rounded-full transition-colors">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#fd37bf] font-bold">
+              ${getInitials(currentChatPartner)}
+            </div>
+            <div class="flex-1">
+              <h3 class="text-white font-semibold">${currentChatPartner}</h3>
+              <p class="text-white/70 text-xs">Online</p>
+            </div>
+            <button onclick="deleteChat('${currentChatPartner}')" class="p-2 hover:bg-white/20 rounded-full transition-colors" title="Hapus Chat">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Chat Messages -->
+          <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3">
+            ${messages.length === 0 ? 
+              '<p class="text-center text-gray-400 mt-10">Mulai percakapan dengan mengirim pesan</p>' :
+              messages.map(m => `
+                <div class="flex ${m.sender === currentUser.name ? 'justify-end' : 'justify-start'}">
+                  <div class="${m.sender === currentUser.name ? 'chat-bubble-sent text-white' : 'chat-bubble-received text-gray-700 border border-[#ffa0e7]/30'} px-4 py-2 max-w-[75%] shadow-sm">
+                    <p class="text-sm">${m.message}</p>
+                    <p class="text-xs ${m.sender === currentUser.name ? 'text-white/70' : 'text-gray-400'} mt-1">${formatDate(m.timestamp)}</p>
+                  </div>
+                </div>
+              `).join('')
+            }
+          </div>
+          
+          <!-- Chat Input -->
+          <div class="p-4 bg-white border-t border-[#ffa0e7]/20">
+            <form onsubmit="sendMessage(event)" class="flex gap-3">
+              <input type="text" id="messageInput" placeholder="Ketik pesan..." class="flex-1 px-4 py-3 border border-[#ffa0e7] rounded-full focus:outline-none focus:ring-2 focus:ring-[#fd37bf]">
+              <button type="submit" class="w-12 h-12 gradient-btn rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all">
+                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderBeritaPage() {
+      const motivasi = MOTIVASI_LIST[Math.floor(Math.random() * MOTIVASI_LIST.length)];
+      
+      // Get top 5 santri with data
+      const santriWithData = SANTRI_LIST
+        .map(s => ({
+          name: s.name,
+          totalAyat: getSantriTotalAyat(s.name)
+        }))
+        .filter(s => s.totalAyat > 0)
+        .sort((a, b) => b.totalAyat - a.totalAyat)
+        .slice(0, 5);
+      
+      // Get recent activities within 24 hours
+      const recentActivities = allData
+        .filter(d => d.type === 'laporan' && isWithin24Hours(d.timestamp))
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, 3);
+      
+      return `
+        <div class="min-h-full islamic-pattern pb-4">
+          <div class="gradient-header px-6 py-8 rounded-b-[40px] shadow-lg">
+            <h1 class="text-2xl font-bold text-white text-center">Berita</h1>
+            <p class="text-white/80 text-center mt-2">Motivasi & Aktivitas Terbaru</p>
+          </div>
+          
+          <div class="px-6 py-6 space-y-6">
+            <!-- Motivasi -->
+            <div class="bg-white rounded-2xl p-5 shadow-lg">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 gradient-btn rounded-full flex items-center justify-center">
+                  <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                </div>
+                <h3 class="font-semibold text-gray-700">Motivasi Hari Ini</h3>
+              </div>
+              <p class="text-gray-600 italic text-sm leading-relaxed">${motivasi}</p>
+            </div>
+            
+            <!-- Top 5 Santri -->
+            <div class="bg-white rounded-2xl p-5 shadow-lg">
+              <h3 class="font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <span class="text-2xl">🏆</span> Top 5 Santri
+              </h3>
+              ${santriWithData.length === 0 ? 
+                '<p class="text-gray-400 text-sm text-center py-4">Belum ada data santri</p>' :
+                `<div class="space-y-3">
+                  ${santriWithData.map((s, i) => `
+                    <div class="flex items-center gap-3 p-3 ${i === 0 ? 'bg-gradient-to-r from-[#ffa0e7]/20 to-[#fd37bf]/20' : 'bg-[#fef1fb]'} rounded-xl">
+                      <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold ${i === 0 ? 'gradient-btn text-white' : 'bg-white text-[#fd37bf] border border-[#ffa0e7]'}">
+                        ${i + 1}
+                      </div>
+                      <div class="flex-1">
+                        <p class="font-medium text-gray-700 text-sm">${s.name}</p>
+                      </div>
+                      <p class="font-semibold text-[#fd37bf] text-sm">${s.totalAyat.toLocaleString()} ayat</p>
+                    </div>
+                  `).join('')}
+                </div>`
+              }
+            </div>
+            
+            <!-- Recent Activities -->
+            <div class="bg-white rounded-2xl p-5 shadow-lg">
+              <h3 class="font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-[#fd37bf]" fill="currentColor" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                Aktivitas Terbaru (24 Jam)
+              </h3>
+              ${recentActivities.length === 0 ? 
+                '<p class="text-gray-400 text-sm text-center py-4">Tidak ada aktivitas dalam 24 jam terakhir</p>' :
+                `<div class="space-y-3">
+                  ${recentActivities.map(a => `
+                    <div class="flex items-center gap-3 p-3 bg-[#fef1fb] rounded-xl">
+                      <div class="w-10 h-10 gradient-btn rounded-full flex items-center justify-center text-white font-bold text-xs">
+                        ${getInitials(a.santri_name)}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="font-medium text-gray-700 text-sm truncate">${a.santri_name}</p>
+                        <p class="text-xs text-gray-500">${a.surat_name} • ${a.total_ayat} ayat</p>
+                      </div>
+                      <p class="text-xs text-gray-400">${formatDate(a.timestamp)}</p>
+                    </div>
+                  `).join('')}
+                </div>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderAdminPage() {
+      const laporanData = allData.filter(d => d.type === 'laporan');
+      
+      return `
+        <div class="min-h-full islamic-pattern pb-4">
+          <div class="gradient-header px-6 py-8 rounded-b-[40px] shadow-lg">
+            <div class="flex items-center justify-between">
+              <button onclick="handleAdminLogout()" class="p-2 hover:bg-white/20 rounded-full transition-colors">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+              </button>
+              <h1 class="text-2xl font-bold text-white">Admin Dashboard</h1>
+              <div class="w-10"></div>
+            </div>
+          </div>
+          
+          <div class="px-6 py-6 space-y-6">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl p-4 shadow-lg text-center">
+                <p class="text-3xl font-bold text-[#fd37bf]">${SANTRI_LIST.length}</p>
+                <p class="text-xs text-gray-500 mt-1">Total Santri</p>
+              </div>
+              <div class="bg-white rounded-2xl p-4 shadow-lg text-center">
+                <p class="text-3xl font-bold text-[#fd37bf]">${laporanData.length}</p>
+                <p class="text-xs text-gray-500 mt-1">Total Laporan</p>
+              </div>
+            </div>
+            
+            <!-- Filter -->
+            <div class="bg-white rounded-2xl p-4 shadow-lg">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Filter Santri</label>
+                  <select id="filterSantri" onchange="filterAdminData()" class="w-full px-3 py-2 border border-[#ffa0e7] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#fd37bf]">
+                    <option value="">Semua Santri</option>
+                    ${SANTRI_LIST.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Filter Surat</label>
+                  <select id="filterSurat" onchange="filterAdminData()" class="w-full px-3 py-2 border border-[#ffa0e7] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#fd37bf]">
+                    <option value="">Semua Surat</option>
+                    ${SURAT_LIST.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Data Table -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+              <div class="p-4 border-b border-[#ffa0e7]/20 flex justify-between items-center">
+                <h3 class="font-semibold text-gray-700">Rekap Laporan Santri</h3>
+                <button onclick="exportToPDF()" class="text-sm gradient-btn text-white px-4 py-2 rounded-lg">
+                  Export PDF
+                </button>
+              </div>
+              <div id="adminDataTable" class="overflow-x-auto max-h-96 overflow-y-auto">
+                ${renderAdminTable(laporanData)}
+              </div>
+            </div>
+            
+            <!-- Per Santri Summary -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+              <div class="p-4 border-b border-[#ffa0e7]/20">
+                <h3 class="font-semibold text-gray-700">Ringkasan Per Santri</h3>
+              </div>
+              <div class="divide-y divide-[#ffa0e7]/10 max-h-80 overflow-y-auto">
+                ${SANTRI_LIST.map(s => {
+                  const total = getSantriTotalAyat(s.name);
+                  const juz = getJuzCompleted(total);
+                  const badges = getBadges(juz);
+                  return `
+                    <div class="p-4 flex items-center justify-between hover:bg-[#fef1fb]">
+                      <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 gradient-btn rounded-full flex items-center justify-center text-white font-bold text-xs">
+                          ${getInitials(s.name)}
+                        </div>
+                        <div>
+                          <p class="font-medium text-gray-700 text-sm">${s.name}</p>
+                          <p class="text-xs text-gray-500">${juz} Juz • ${badges.join(' ') || 'Belum ada lencana'}</p>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-[#fd37bf] font-semibold text-sm">${total.toLocaleString()} ayat</span>
+                        <button onclick="exportSantriPDF('${s.name}')" class="p-2 hover:bg-[#ffa0e7]/20 rounded-full" title="Export PDF">
+                          <svg class="w-4 h-4 text-[#fd37bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                          </svg>
+                        </button>
+                        <button onclick="deleteSantriData('${s.name}')" class="p-2 hover:bg-red-100 rounded-full" title="Hapus Data">
+                          <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderAdminTable(data) {
+      if (data.length === 0) {
+        return '<p class="text-gray-400 text-sm text-center py-8">Tidak ada data laporan</p>';
+      }
+      
+      return `
+        <table class="w-full text-sm">
+          <thead class="bg-[#fef1fb] sticky top-0">
+            <tr>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Nama Santri</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Surat</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Ayat</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Total</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Tanggal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ffa0e7]/10">
+            ${data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).map(d => `
+              <tr class="hover:bg-[#fef1fb]">
+                <td class="px-4 py-3 text-gray-700">${d.santri_name}</td>
+                <td class="px-4 py-3 text-gray-700">${d.surat_name}</td>
+                <td class="px-4 py-3 text-gray-500">${d.ayat_start} - ${d.ayat_end}</td>
+                <td class="px-4 py-3 font-semibold text-[#fd37bf]">${d.total_ayat}</td>
+                <td class="px-4 py-3 text-gray-400 text-xs">${formatDate(d.timestamp)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+    
+    // =============== EVENT HANDLERS ===============
+    function handleSantriLogin() {
+      const selectEl = document.getElementById('santriSelect');
+      const passwordEl = document.getElementById('santriPassword');
+      const name = selectEl.value;
+      const password = passwordEl.value;
+      
+      if (!name) {
+        showToast('Pilih nama santri terlebih dahulu', 'error');
+        return;
+      }
+      
+      const santri = SANTRI_LIST.find(s => s.name === name);
+      if (santri && santri.password === password) {
+        currentUser = santri;
+        isAdmin = false;
+        navigateTo('home');
+        showToast(`Assalamu'alaikum, ${name}!`);
+      } else {
+        showToast('Password salah!', 'error');
+      }
+    }
+    
+    function handleAdminLogin() {
+      const password = document.getElementById('adminPassword').value;
+      if (password === ADMIN_PASSWORD) {
+        isAdmin = true;
+        currentUser = { name: 'Admin' };
+        navigateTo('admin');
+        showToast('Selamat datang, Admin!');
+      } else {
+        showToast('Password admin salah!', 'error');
+      }
+    }
+    
+    function handleLogout() {
+      showModal(`
+        <div class="text-center">
+          <div class="w-16 h-16 mx-auto mb-4 bg-[#fef1fb] rounded-full flex items-center justify-center">
+            <svg class="w-8 h-8 text-[#fd37bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">Logout</h3>
+          <p class="text-gray-600 mb-6">Yakin ingin keluar dari aplikasi?</p>
+          <div class="flex gap-3">
+            <button onclick="hideModal()" class="flex-1 py-2 border border-[#ffa0e7] text-[#fd37bf] rounded-xl font-medium hover:bg-[#fef1fb]">Batal</button>
+            <button onclick="confirmLogout()" class="flex-1 py-2 gradient-btn text-white rounded-xl font-medium">Logout</button>
+          </div>
+        </div>
+      `);
+    }
+    
+    function confirmLogout() {
+      hideModal();
+      currentUser = null;
+      isAdmin = false;
+      navigateTo('login');
+      showToast('Berhasil logout');
+    }
+    
+    function handleAdminLogout() {
+      currentUser = null;
+      isAdmin = false;
+      navigateTo('login');
+      showToast('Berhasil logout dari Admin');
+    }
+    
+    function updateSuratInfo() {
+      const select = document.getElementById('suratSelect');
+      const info = document.getElementById('suratInfo');
+      const infoText = document.getElementById('suratInfoText');
+      const ayatEndInput = document.getElementById('ayatEnd');
+      
+      if (select.value) {
+        const option = select.options[select.selectedIndex];
+        const maxAyat = option.dataset.ayat;
+        infoText.textContent = `Surat ini memiliki ${maxAyat} ayat`;
+        info.classList.remove('hidden');
+        ayatEndInput.max = maxAyat;
+      } else {
+        info.classList.add('hidden');
+      }
+      
+      calculateTotalAyat();
+    }
+    
+    function calculateTotalAyat() {
+      const start = parseInt(document.getElementById('ayatStart')?.value) || 0;
+      const end = parseInt(document.getElementById('ayatEnd')?.value) || 0;
+      const totalInput = document.getElementById('totalAyatInput');
+      
+      if (start > 0 && end > 0 && end >= start) {
+        totalInput.value = end - start + 1;
+      } else {
+        totalInput.value = '';
+      }
+    }
+    
+    // Add event listeners for ayat inputs
+    document.addEventListener('input', function(e) {
+      if (e.target.id === 'ayatStart' || e.target.id === 'ayatEnd') {
+        calculateTotalAyat();
+      }
+    });
+    
+    async function handleSubmitLaporan(e) {
+      e.preventDefault();
+      
+      const suratSelect = document.getElementById('suratSelect');
+      const ayatStart = parseInt(document.getElementById('ayatStart').value);
+      const ayatEnd = parseInt(document.getElementById('ayatEnd').value);
+      
+      if (!suratSelect.value || !ayatStart || !ayatEnd) {
+        showToast('Lengkapi semua data', 'error');
+        return;
+      }
+      
+      if (ayatEnd < ayatStart) {
+        showToast('Ayat akhir harus lebih besar dari ayat awal', 'error');
+        return;
+      }
+      
+      const surat = SURAT_LIST.find(s => s.no === parseInt(suratSelect.value));
+      if (ayatEnd > surat.ayat) {
+        showToast(`Ayat maksimal untuk ${surat.name} adalah ${surat.ayat}`, 'error');
+        return;
+      }
+      
+      if (allData.filter(d => d.type === 'laporan').length >= 999) {
+        showToast('Batas maksimal 999 laporan tercapai', 'error');
+        return;
+      }
+      
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="animate-spin inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full"></span>';
+      
+      const laporan = {
+        type: 'laporan',
+        santri_name: currentUser.name,
+        surat_name: surat.name,
+        surat_number: surat.no,
+        ayat_start: ayatStart,
+        ayat_end: ayatEnd,
+        total_ayat: ayatEnd - ayatStart + 1,
+        timestamp: new Date().toISOString()
+      };
+      
+      const result = await window.dataSdk.create(laporan);
+      
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'Kirim Laporan';
+      
+      if (result.isOk) {
+        showModal(`
+          <div class="text-center">
+            <div class="w-20 h-20 mx-auto mb-4 gradient-btn rounded-full flex items-center justify-center">
+              <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Alhamdulillah!</h3>
+            <p class="text-gray-600 mb-4">Laporan tadarus berhasil dikirim</p>
+            <p class="text-[#fd37bf] font-semibold">${surat.name} • ${laporan.total_ayat} ayat</p>
+            <button onclick="hideModal()" class="mt-6 w-full py-3 gradient-btn text-white rounded-xl font-medium">Tutup</button>
+          </div>
+        `);
+        document.getElementById('laporanForm').reset();
+        document.getElementById('suratInfo').classList.add('hidden');
+      } else {
+        showToast('Gagal mengirim laporan', 'error');
+      }
+    }
+    
+    function openChat(partnerName) {
+      currentChatPartner = partnerName;
+      navigateTo('chat');
+    }
+    
+    function markMessagesAsRead() {
+      if (!currentUser || !currentChatPartner) return;
+      
+      chatData.forEach(async (m) => {
+        if (m.sender === currentChatPartner && m.receiver === currentUser.name && !m.read) {
+          m.read = true;
+          if (m.__backendId) {
+            await window.dataSdk.update(m);
+          }
+        }
+      });
+      updateChatNotification();
+    }
+    
+    function scrollChatToBottom() {
+      setTimeout(() => {
+        const chatMessages = document.getElementById('chatMessages');
+        if (chatMessages) {
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+      }, 100);
+    }
+    
+    async function sendMessage(e) {
+      e.preventDefault();
+      
+      const input = document.getElementById('messageInput');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      if (chatData.length >= 999) {
+        showToast('Batas maksimal pesan tercapai', 'error');
+        return;
+      }
+      
+      const msg = {
+        type: 'chat',
+        sender: currentUser.name,
+        receiver: currentChatPartner,
+        message: message,
+        timestamp: new Date().toISOString(),
+        read: false
+      };
+      
+      input.value = '';
+      
+      const result = await window.dataSdk.create(msg);
+      
+      if (result.isOk) {
+        scrollChatToBottom();
+      } else {
+        showToast('Gagal mengirim pesan', 'error');
+        input.value = message;
+      }
+    }
+    
+    async function deleteChat(partnerName) {
+      showModal(`
+        <div class="text-center">
+          <div class="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">Hapus Chat</h3>
+          <p class="text-gray-600 mb-6">Hapus semua chat dengan ${partnerName}?</p>
+          <div class="flex gap-3">
+            <button onclick="hideModal()" class="flex-1 py-2 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50">Batal</button>
+            <button onclick="confirmDeleteChat('${partnerName}')" class="flex-1 py-2 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600">Hapus</button>
+          </div>
+        </div>
+      `);
+    }
+    
+    async function confirmDeleteChat(partnerName) {
+      hideModal();
+      
+      const messagesToDelete = chatData.filter(m => 
+        (m.sender === currentUser.name && m.receiver === partnerName) ||
+        (m.sender === partnerName && m.receiver === currentUser.name)
+      );
+      
+      for (const msg of messagesToDelete) {
+        if (msg.__backendId) {
+          await window.dataSdk.delete(msg);
+        }
+      }
+      
+      showToast('Chat berhasil dihapus');
+      navigateTo('sapa');
+    }
+    
+    async function clearAllChats() {
+      showModal(`
+        <div class="text-center">
+          <div class="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">Hapus Semua Chat</h3>
+          <p class="text-gray-600 mb-6">Yakin ingin menghapus semua riwayat chat Anda?</p>
+          <div class="flex gap-3">
+            <button onclick="hideModal()" class="flex-1 py-2 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50">Batal</button>
+            <button onclick="confirmClearAllChats()" class="flex-1 py-2 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600">Hapus Semua</button>
+          </div>
+        </div>
+      `);
+    }
+    
+    async function confirmClearAllChats() {
+      hideModal();
+      
+      const myChats = chatData.filter(m => 
+        m.sender === currentUser.name || m.receiver === currentUser.name
+      );
+      
+      for (const msg of myChats) {
+        if (msg.__backendId) {
+          await window.dataSdk.delete(msg);
+        }
+      }
+      
+      showToast('Semua chat berhasil dihapus');
+      renderPage();
+    }
+    
+    function filterAdminData() {
+      const santriFilter = document.getElementById('filterSantri').value;
+      const suratFilter = document.getElementById('filterSurat').value;
+      
+      let filteredData = allData.filter(d => d.type === 'laporan');
+      
+      if (santriFilter) {
+        filteredData = filteredData.filter(d => d.santri_name === santriFilter);
+      }
+      
+      if (suratFilter) {
+        filteredData = filteredData.filter(d => d.surat_name === suratFilter);
+      }
+      
+      document.getElementById('adminDataTable').innerHTML = renderAdminTable(filteredData);
+    }
+    
+    function exportToPDF() {
+      const laporanData = allData.filter(d => d.type === 'laporan');
+      let content = `
+        <html>
+        <head>
+          <title>Rekap Digital Tadarus</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 20px; }
+            h1 { color: #fd37bf; text-align: center; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+            th { background: #fef1fb; color: #fd37bf; }
+            .footer { margin-top: 30px; text-align: center; color: #666; font-size: 12px; }
+          </style>
+        </head>
+        <body>
+          <h1>📖 Rekap Digital Tadarus</h1>
+          <p style="text-align: center;">Tanggal Export: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Santri</th>
+                <th>Surat</th>
+                <th>Ayat</th>
+                <th>Total</th>
+                <th>Tanggal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${laporanData.map((d, i) => `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td>${d.santri_name}</td>
+                  <td>${d.surat_name}</td>
+                  <td>${d.ayat_start} - ${d.ayat_end}</td>
+                  <td>${d.total_ayat}</td>
+                  <td>${formatDate(d.timestamp)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div class="footer">
+            <p>Digital Tadarus - Aplikasi Laporan Bacaan Al-Qur'an</p>
+          </div>
+        </body>
+        </html>
+      `;
+      
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(content);
+      printWindow.document.close();
+      printWindow.print();
+    }
+    
+    function exportSantriPDF(santriName) {
+      const santriData = allData.filter(d => d.type === 'laporan' && d.santri_name === santriName);
+      const totalAyat = santriData.reduce((sum, d) => sum + d.total_ayat, 0);
+      const juzCompleted = getJuzCompleted(totalAyat);
+      
+      let content = `
+        <html>
+        <head>
+          <title>Rekap ${santriName}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 20px; }
+            h1 { color: #fd37bf; text-align: center; }
+            .summary { background: #fef1fb; padding: 20px; border-radius: 10px; margin: 20px 0; }
+            .summary h2 { color: #fd37bf; margin: 0 0 10px 0; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+            th { background: #fef1fb; color: #fd37bf; }
+            .footer { margin-top: 30px; text-align: center; color: #666; font-size: 12px; }
+          </style>
+        </head>
+        <body>
+          <h1>📖 Rekap Tadarus</h1>
+          <div class="summary">
+            <h2>${santriName}</h2>
+            <p><strong>Total Ayat Dibaca:</strong> ${totalAyat.toLocaleString()} ayat</p>
+            <p><strong>Juz Selesai:</strong> ${juzCompleted} Juz</p>
+            <p><strong>Total Laporan:</strong> ${santriData.length} laporan</p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Surat</th>
+                <th>Ayat</th>
+                <th>Total</th>
+                <th>Tanggal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${santriData.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).map((d, i) => `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td>${d.surat_name}</td>
+                  <td>${d.ayat_start} - ${d.ayat_end}</td>
+                  <td>${d.total_ayat}</td>
+                  <td>${formatDate(d.timestamp)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div class="footer">
+            <p>Digital Tadarus - ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          </div>
+        </body>
+        </html>
+      `;
+      
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(content);
+      printWindow.document.close();
+      printWindow.print();
+    }
+    
+    async function deleteSantriData(santriName) {
+      showModal(`
+        <div class="text-center">
+          <div class="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">Hapus Data Santri</h3>
+          <p class="text-gray-600 mb-6">Hapus semua data laporan ${santriName}?</p>
+          <div class="flex gap-3">
+            <button onclick="hideModal()" class="flex-1 py-2 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50">Batal</button>
+            <button onclick="confirmDeleteSantriData('${santriName}')" class="flex-1 py-2 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600">Hapus</button>
+          </div>
+        </div>
+      `);
+    }
+    
+    async function confirmDeleteSantriData(santriName) {
+      hideModal();
+      
+      const dataToDelete = allData.filter(d => d.type === 'laporan' && d.santri_name === santriName);
+      
+      for (const data of dataToDelete) {
+        if (data.__backendId) {
+          await window.dataSdk.delete(data);
+        }
+      }
+      
+      showToast(`Data ${santriName} berhasil dihapus`);
+    }
+    
+    // =============== SDK INITIALIZATION ===============
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data.filter(d => d.type === 'laporan');
+        chatData = data.filter(d => d.type === 'chat');
+        
+        updateChatNotification();
+        
+        // Update current page if needed
+        if (currentPage === 'home' && currentUser) {
+          renderProgressChart();
+          const recentReports = document.getElementById('recentReports');
+          if (recentReports) {
+            recentReports.innerHTML = renderRecentReports();
+          }
+        }
+        
+        if (currentPage === 'chat' && currentChatPartner) {
+          renderPage();
+          scrollChatToBottom();
+        }
+        
+        if (currentPage === 'berita') {
+          renderPage();
+        }
+        
+        if (currentPage === 'admin') {
+          renderPage();
+        }
+        
+        if (currentPage === 'input') {
+          const recentReports = document.getElementById('recentReports');
+          if (recentReports) {
+            recentReports.innerHTML = renderRecentReports();
+          }
+        }
+        
+        if (currentPage === 'sapa') {
+          renderPage();
+        }
+      }
+    };
+    
+    // Element SDK initialization
+    const elementHandler = {
+      defaultConfig: defaultConfig,
+      onConfigChange: async (newConfig) => {
+        config = { ...defaultConfig, ...newConfig };
+        
+        const appTitle = document.getElementById('appTitleDisplay');
+        if (appTitle) {
+          appTitle.textContent = config.app_title;
+        }
+      },
+      mapToCapabilities: (cfg) => ({
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (cfg) => new Map([
+        ['app_title', cfg.app_title || defaultConfig.app_title],
+        ['welcome_text', cfg.welcome_text || defaultConfig.welcome_text]
+      ])
+    };
+    
+    // Initialize
+    async function init() {
+      if (window.elementSdk) {
+        window.elementSdk.init(elementHandler);
+      }
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      }
+      
+      // Hide splash after animation
+      setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        if (splash) {
+          splash.style.display = 'none';
+        }
+        renderPage();
+      }, 4500);
+    }
+    
+    init();
+    
+    // Close modal on backdrop click
+    document.getElementById('modalContainer').addEventListener('click', function(e) {
+      if (e.target === this) {
+        hideModal();
+      }
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cc7a15b8189d8da',t:'MTc3MDg1MjU4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
